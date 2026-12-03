@@ -88,7 +88,9 @@ class VaultToken(OIDCToken):
         display_name = response["data"]["display_name"]
         msg_debug=f"Vault token display_name: {display_name}"
         LOG.debug(msg_debug)
-        self.auth_method, self.user_id = display_name.split("-")
+        auth_method, separator, user_id = display_name.partition("-")
+        self.auth_method = auth_method
+        self.user_id = user_id if separator else display_name
         return self.user_id
 
     def get_vault_auth_method(self) -> str:
