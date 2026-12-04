@@ -154,7 +154,10 @@ def get(
             else:
                 raise SystemExit(f"Error: {key} not found in {short_path}")
     except Exception as exception:
-        msg_err=f"An unexpected error occurred: {str(exception)}" #, file=sys.stderr
+        message = str(exception)
+        if "InvalidPath" in message or "HTTPError: 404" in message:
+            raise click.ClickException(f"No secret found at '{short_path}'") from exception
+        msg_err=f"An unexpected error occurred: {message}" #, file=sys.stderr
         log_and_raise(msg_err, ServiceError(msg_err))
         raise ServiceError(msg_err) from exception
 
@@ -173,11 +176,9 @@ def list_(
         print("\n".join(map(str, response["data"]["keys"])))
     except Exception as exception:
         message = str(exception)
-        if "HTTPError: 404" in message:
-            file=sys.stderr
-            msg_err=f"No secrets found: {file}"
-            log_and_raise(msg_err, ServiceError(msg_err))
-            raise ServiceError(msg_err) from exception
+        if "HTTPError: 404" in message or "InvalidPath" in message:
+            msg_err = f"No secrets found at '{short_path}'"
+            raise click.ClickException(msg_err) from exception
 
         msg_err=f"An unexpected error occurred: {str(exception)}"#, file=sys.stderr
         log_and_raise(msg_err, ServiceError(msg_err))
