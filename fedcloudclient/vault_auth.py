@@ -88,6 +88,8 @@ class VaultToken(OIDCToken):
         display_name = response["data"]["display_name"]
         msg_debug=f"Vault token display_name: {display_name}"
         LOG.debug(msg_debug)
+        # The display name is "<auth method>-<checkin id>". A token created
+        # by another token has no dash, so keep the whole name.
         auth_method, separator, user_id = display_name.partition("-")
         self.auth_method = auth_method
         self.user_id = user_id if separator else display_name
