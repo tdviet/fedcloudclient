@@ -1,6 +1,6 @@
 # FedCloud client: Command-line client and library for EGI Federated Cloud
 
-[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.13932055-blue)](https://doi.org/10.5281/zenodo.13932055)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.4660390.svg)](https://doi.org/10.5281/zenodo.4660390)
 
 TL;DR: Visit the [cheat sheet](https://fedcloudclient.fedcloud.eu/cheat.html#basic-usages) for real examples of
 fedcloud commands.
