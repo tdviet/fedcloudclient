@@ -395,7 +395,7 @@ def token(
     try:
         scoped_token, _, _ = get_scoped_token(os_auth_url, access_token, project_id)
         print_set_env_command("OS_TOKEN", scoped_token)
-    except RuntimeError:
+    except (RuntimeError, TokenException):
         print(f"Error: Unable to get Keystone token from site {site}")
 
 
@@ -471,7 +471,7 @@ def env(
         print_set_env_command("OS_IDENTITY_PROVIDER", "egi.eu")
         print_set_env_command("OS_PROTOCOL", protocol)
         print_set_env_command("OS_ACCESS_TOKEN", access_token)
-    except RuntimeError as runtime_error:
+    except (RuntimeError, TokenException) as runtime_error:
         raise SystemExit(
             f"Error: Unable to get Keystone token from site {site}"
         ) from runtime_error

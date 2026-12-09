@@ -184,3 +184,68 @@ def test_endpoint_env_without_region(monkeypatch):
     result = invoke_endpoint_env(monkeypatch, "IPHC", with_region=False)
     assert result.exit_code == 0
     assert "OS_REGION_NAME" not in result.output
+
+
+def test_endpoint_env_reports_token_error(monkeypatch):
+    """
+    A token failure is a clean error, not a traceback
+    """
+    monkeypatch.setattr(
+        endpoint,
+        "find_endpoint",
+        lambda *args, **kwargs: [
+            ["SITE", "org.openstack.nova", "https://keystone.example.org:5000/v3"]
+        ],
+    )
+
+    def fail(*args):
+        raise endpoint.TokenException(endpoint.SCOPED_TOKEN_ERROR_MSG)
+
+    monkeypatch.setattr(endpoint, "get_scoped_token", fail)
+    result = CliRunner().invoke(
+        endpoint.endpoint,
+        [
+            "env",
+            "--site",
+            "SITE",
+            "--project-id",
+            "project-id",
+            "--oidc-access-token",
+            "token",
+        ],
+    )
+    assert result.exit_code == 1
+    assert "Unable to get Keystone token from site SITE" in result.output
+    assert "Traceback" not in result.output
+
+
+def test_endpoint_token_reports_token_error(monkeypatch):
+    """
+    The same clean error applies to "endpoint token"
+    """
+    monkeypatch.setattr(
+        endpoint,
+        "find_endpoint",
+        lambda *args, **kwargs: [
+            ["SITE", "org.openstack.nova", "https://keystone.example.org:5000/v3"]
+        ],
+    )
+
+    def fail(*args):
+        raise endpoint.TokenException(endpoint.SCOPED_TOKEN_ERROR_MSG)
+
+    monkeypatch.setattr(endpoint, "get_scoped_token", fail)
+    result = CliRunner().invoke(
+        endpoint.endpoint,
+        [
+            "token",
+            "--site",
+            "SITE",
+            "--project-id",
+            "project-id",
+            "--oidc-access-token",
+            "token",
+        ],
+    )
+    assert result.exit_code == 0
+    assert "Unable to get Keystone token from site SITE" in result.output
