@@ -85,7 +85,6 @@ class OIDCToken(Token):
 
         if not self.payload:
             self.decode_token()
-            return None
         return self.user_id
 
     def get_token_from_oidc_agent(self, oidc_agent_account: str) -> str:
