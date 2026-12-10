@@ -8,6 +8,12 @@
     },
     {
       "pattern": "^https://doi.org"
+    },
+    {
+      "pattern": "^https://zenodo.org"
     }
-  ]
+  ],
+  "retryOn429": true,
+  "retryCount": 3,
+  "fallbackRetryDelay": "30s"
 }
